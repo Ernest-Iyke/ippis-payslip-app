@@ -20,7 +20,7 @@ smtp_port = st.sidebar.number_input("Port", value=587)
 sender_email = st.sidebar.text_input("Sender Email")
 sender_password = st.sidebar.text_input("App Password", type="password", help="For Gmail, use App Password not normal password")
 email_subject = st.sidebar.text_input("Subject", "Your Payslip for {month}")
-email_body = st.sidebar.text_area("Body", "Dear {name},\n\nPlease find attached your payslip for {month}.\n\nRegards,\nHR Department")
+email_body = st.sidebar.text_area("Body", "Dear {name},\n\nPlease find attached your payslip for {month}.\n\nRegards,\nPayroll Unit")
 
 # --- Step 1: Uploads ---
 col1, col2 = st.columns(2)
@@ -168,7 +168,7 @@ if 'splits' in st.session_state:
                 server.starttls()
                 server.login(sender_email, sender_password)
 
-                for idx, r in to_send.iterrows():
+                for count, (idx, r) in enumerate(to_send.iterrows()):
                     try:
                         msg = MIMEMultipart()
                         msg['From'] = sender_email
@@ -185,7 +185,7 @@ if 'splits' in st.session_state:
                         log.append(f"✅ {r['Name']} - {r['Email']} - Sent")
                     except Exception as e:
                         log.append(f"❌ {r['Name']} - {r['Email']} - Failed: {e}")
-                    progress.progress((idx+1)/len(to_send) if len(to_send)>0 else 1)
+                    progress.progress((count+1)/len(to_send) if len(to_send)>0 else 1)
 
                 server.quit()
                 st.success("Done!")
